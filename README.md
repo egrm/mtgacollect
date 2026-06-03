@@ -79,11 +79,8 @@ warn on an unsigned `.exe` (dismissible).
 
 ## Use
 
-Start MTG Arena. In current testing (Steam build, June 2026) the collection block is
-resident in memory shortly after the main menu loads — opening **Decks → Collection**
-is no longer strictly required for the scan to succeed. If a scan does come back empty,
-open Decks → Collection and scroll for a few seconds to force the block to materialize,
-then retry.
+Just start MTG Arena and let it reach the main menu. The collection block is in memory
+from that point on — you do **not** need to open Decks → Collection.
 
 - **GUI:** run the app, click **Refresh from Arena**, then Save/Copy an export.
 - **CLI:** `./mtgacollect-cli [output-dir]` → writes all three files.
@@ -111,9 +108,9 @@ then retry.
   both unique-printing and total-card counts.
 - Set codes are MTGA's; they match paper for most sets but a few differ (e.g. `DAR`↔`DOM`).
   Collector number usually still pins the right printing.
-- Reads are taken without suspending the game. Scan while *not* actively scrolling the
-  collection — a torn read mid-UI-update can momentarily surface variant grpIds (harmless:
-  duplicates are merged, but scan when idle for the cleanest result).
+- Reads are taken without suspending the game. A torn read mid-UI-update can momentarily
+  surface variant grpIds — harmless (duplicates are merged) but for the cleanest result,
+  scan while the UI is idle rather than mid-animation.
 
 ## Disclaimer
 

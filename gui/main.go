@@ -70,7 +70,7 @@ func main() {
 			defer fyne.Do(refresh.Enable)
 			pid, err := core.FindPID()
 			if err != nil {
-				fyne.Do(func() { status.SetText("MTG Arena isn't running. Start it, open Decks → Collection, then retry.") })
+				fyne.Do(func() { status.SetText("MTG Arena isn't running. Start it and retry once it's at the main menu.") })
 				return
 			}
 			proc, err := core.Open(pid)
@@ -82,7 +82,7 @@ func main() {
 			raw, _, err := core.ScanBest(proc, db)
 			if err != nil || len(raw) == 0 {
 				fyne.Do(func() {
-					status.SetText("No collection found. Open Decks → Collection in-game, scroll a few seconds, retry.")
+					status.SetText("No collection found. Wait until Arena is fully loaded at the main menu, then retry.")
 				})
 				return
 			}
@@ -109,7 +109,7 @@ func main() {
 		}
 		fyne.Do(func() {
 			db = loaded
-			status.SetText("Ready. Make sure Arena is open on Decks → Collection, then Refresh.")
+			status.SetText("Ready. Start MTG Arena, then click Refresh.")
 		})
 	}()
 

@@ -31,7 +31,7 @@ func main() {
 
 	pid, err := core.FindPID()
 	if err != nil {
-		die("%v — start the game and open Decks/Collection first", err)
+		die("%v — start the game and let it reach the main menu, then retry", err)
 	}
 	fmt.Fprintf(os.Stderr, "MTGA pid=%d — reading live memory (game stays running)...\n", pid)
 
@@ -46,7 +46,7 @@ func main() {
 		die("scan: %v", err)
 	}
 	if len(raw) == 0 {
-		die("no collection block found. Open Decks/Collection in-game, scroll a few seconds, retry.")
+		die("no collection block found. Wait until Arena is fully loaded at the main menu, then retry.")
 	}
 	fmt.Fprintf(os.Stderr, "scanned %d regions\n", scanned)
 
