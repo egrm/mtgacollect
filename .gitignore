@@ -8,3 +8,7 @@ mtga_collection*.txt
 mtga_collection*.csv
 # macOS
 .DS_Store
+
+# packaging output
+/dist/
+scripts/icon_1024.png

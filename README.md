@@ -4,6 +4,12 @@ Dump your **MTG Arena** collection from the running game's memory and export it 
 Archidekt / Moxfield. Native, cross-platform (macOS + Windows), single self-contained
 binary per platform. No web UI, no external runtime dependencies.
 
+## Status — Alpha
+
+Early alpha. The macOS path is built and used; expect rough edges. **The Windows build is
+written to the Win32 spec but has not been run or tested on a Windows machine yet** — treat
+it as unverified. Bug reports welcome.
+
 ## Why memory, not logs
 
 WOTC removed the collection endpoint (`PlayerInventory.GetPlayerCardsV3`) from
@@ -89,3 +95,17 @@ resident in memory.
 - Reads are taken without suspending the game. Scan while *not* actively scrolling the
   collection — a torn read mid-UI-update can momentarily surface variant grpIds (harmless:
   duplicates are merged, but scan when idle for the cleanest result).
+
+## Disclaimer
+
+Provided **as is**, with no warranty of any kind and no liability — see [LICENSE](LICENSE).
+Use it entirely at your own risk. This project is **not affiliated with, endorsed by, or
+associated with Wizards of the Coast or MTG Arena**. It only *reads* the game's memory and
+never modifies the game, your account, or any network traffic — but reading game memory may
+nonetheless run against MTG Arena's Terms of Service, and you alone are responsible for any
+consequences of using it, including to your account. If that isn't acceptable to you, don't
+use it.
+
+## License
+
+[MIT](LICENSE) © 2026 Egor Gromyko
