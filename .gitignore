@@ -1,0 +1,10 @@
+# build artifacts
+/mtgacollect
+/mtgacollect-cli
+/mtgacollect-gui
+*.exe
+# generated exports
+mtga_collection*.txt
+mtga_collection*.csv
+# macOS
+.DS_Store
