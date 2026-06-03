@@ -2,6 +2,7 @@ package core
 
 import (
 	"encoding/binary"
+	"reflect"
 	"testing"
 )
 
@@ -99,5 +100,40 @@ func TestAssembleMergesVariantGrpIdsAndDropsUnknown(t *testing.T) {
 	}
 	if rows[1].Name != "Akki Ronin" || rows[1].Qty != 2 {
 		t.Fatalf("row1=%+v want merged qty 2", rows[1])
+	}
+}
+
+// Without a CN tiebreaker the row order within a (name, set) group would come
+// from Go's randomized map iteration, making CSV exports differ byte-for-byte
+// between runs even when the underlying collection didn't change — exactly
+// what we'd see for a player owning multiple basic-land art variants.
+func TestAssembleSortsByNameSetThenCNAndIsDeterministic(t *testing.T) {
+	db := map[uint32]Card{
+		10: {Name: "Forest", Set: "AFR", CN: "281"},
+		11: {Name: "Forest", Set: "AFR", CN: "278"},
+		12: {Name: "Forest", Set: "AFR", CN: "280"},
+		13: {Name: "Forest", Set: "AFR", CN: "279"},
+		14: {Name: "Forest", Set: "BLB", CN: "377"},
+		15: {Name: "Forest", Set: "BLB", CN: "378"},
+	}
+	raw := map[uint32]uint32{10: 1, 11: 1, 12: 1, 13: 1, 14: 1, 15: 1}
+
+	first, _, _ := Assemble(raw, db)
+	wantCNs := []string{"278", "279", "280", "281", "377", "378"}
+	gotCNs := make([]string, len(first))
+	for i, r := range first {
+		gotCNs[i] = r.CN
+	}
+	if !reflect.DeepEqual(gotCNs, wantCNs) {
+		t.Fatalf("CN order = %v, want %v (sort should break (name,set) ties on CN)", gotCNs, wantCNs)
+	}
+
+	// Repeated calls must yield byte-identical row slices regardless of Go's
+	// randomized map iteration. 50 trials is enough to catch a regression.
+	for i := 0; i < 50; i++ {
+		next, _, _ := Assemble(raw, db)
+		if !reflect.DeepEqual(first, next) {
+			t.Fatalf("Assemble nondeterministic on trial %d:\n first=%+v\n next=%+v", i, first, next)
+		}
 	}
 }

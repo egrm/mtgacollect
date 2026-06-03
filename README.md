@@ -44,6 +44,10 @@ gui/    Fyne desktop GUI (v2.7.x, native, no webview)
 
 ## Build
 
+A top-level [`Makefile`](Makefile) wraps the per-platform recipes below
+(`make cli`, `make gui`, `make all`, `make clean`). The raw `go build` invocations
+are documented here too in case you'd rather not use it.
+
 ### macOS
 ```sh
 go build -o mtgacollect-gui ./gui   # or ./cli
@@ -56,15 +60,30 @@ the machine that signed it; otherwise Gatekeeper blocks it).
 
 ### Windows
 ```sh
-GOOS=windows go build -o mtgacollect.exe ./gui   # cross-build (gui needs a Windows host or CGO toolchain)
+# CLI — pure Go, no C toolchain
+go build -o mtgacollect-cli.exe ./cli
+
+# GUI — needs CGO + MinGW-w64 (Fyne's OpenGL bindings are cgo).
+# -H windowsgui suppresses the console window when launching the .exe.
+go build -ldflags="-H windowsgui" -o mtgacollect-gui.exe ./gui
+```
+The CLI is pure Go and builds out of the box. The **GUI requires a C compiler** even
+on a Windows host — the easiest path is MSYS2's MinGW-w64:
+```sh
+winget install -e --id MSYS2.MSYS2
+C:\msys64\usr\bin\pacman -S --noconfirm --needed mingw-w64-x86_64-gcc
+# then prepend C:\msys64\mingw64\bin to PATH (and set CGO_ENABLED=1) before `go build ./gui`
 ```
 No signing/entitlement needed; a same-user process is readable directly. SmartScreen may
 warn on an unsigned `.exe` (dismissible).
 
 ## Use
 
-Start MTG Arena, open **Decks → Collection** and scroll a few seconds so the collection is
-resident in memory.
+Start MTG Arena. In current testing (Steam build, June 2026) the collection block is
+resident in memory shortly after the main menu loads — opening **Decks → Collection**
+is no longer strictly required for the scan to succeed. If a scan does come back empty,
+open Decks → Collection and scroll for a few seconds to force the block to materialize,
+then retry.
 
 - **GUI:** run the app, click **Refresh from Arena**, then Save/Copy an export.
 - **CLI:** `./mtgacollect-cli [output-dir]` → writes all three files.

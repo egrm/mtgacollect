@@ -122,11 +122,17 @@ func Assemble(raw map[uint32]uint32, db map[uint32]Card) (rows []Row, total, unk
 	for k, qty := range merged {
 		rows = append(rows, Row{qty, k.name, k.set, k.cn})
 	}
+	// (name, set, cn) is the merge key, so it's also the sort key — without CN
+	// as a tiebreaker, basic-land art variants within the same (name, set) get
+	// ordered by Go's randomized map iteration, making diffs across runs noisy.
 	sort.Slice(rows, func(i, j int) bool {
 		if rows[i].Name != rows[j].Name {
 			return rows[i].Name < rows[j].Name
 		}
-		return rows[i].Set < rows[j].Set
+		if rows[i].Set != rows[j].Set {
+			return rows[i].Set < rows[j].Set
+		}
+		return rows[i].CN < rows[j].CN
 	})
 	return rows, total, unknown
 }
